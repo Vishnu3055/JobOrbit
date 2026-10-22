@@ -1,6 +1,11 @@
+
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import axios from "axios";
+
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000/api";
 
 function VerifyEmail() {
   const { token } = useParams();
@@ -12,16 +17,22 @@ function VerifyEmail() {
     const verifyEmail = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5000/api/auth/verify-email/${token}`
+          `${API_URL}/auth/verify-email/${token}`
         );
 
         if (response.data.success) {
           setStatus("success");
-          setMessage(response.data.message);
+          setMessage(
+            response.data.message || "Your email has been verified successfully."
+          );
+        } else {
+          setStatus("error");
+          setMessage(
+            response.data.message || "Email verification failed."
+          );
         }
       } catch (error) {
         setStatus("error");
-
         setMessage(
           error.response?.data?.message ||
             "Email verification failed. The link may be invalid or expired."
@@ -29,7 +40,12 @@ function VerifyEmail() {
       }
     };
 
-    verifyEmail();
+    if (token) {
+      verifyEmail();
+    } else {
+      setStatus("error");
+      setMessage("Verification token is missing.");
+    }
   }, [token]);
 
   return (
